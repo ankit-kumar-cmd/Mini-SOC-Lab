@@ -89,15 +89,11 @@ Mini_SOC_Lab/
 * Standard modern web browser
 
 ### Setup Steps
-1. **Clone or navigate** to the project directory:
-   ```bash
-   cd "c:\Users\kanki\Videos\Mini SOC Lab"
-   ```
-2. **Install dependencies**:
+1. **Install dependencies**:
    ```bash
    pip install -r requirements.txt
    ```
-3. **Run the application**:
+2. **Run the application**:
    ```bash
    python main.py
    ```
