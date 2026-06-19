@@ -1,0 +1,217 @@
+{% extends "layout.html" %}
+
+{% block title %}Security Alerts{% block active %}{% set active_page = 'alerts' %}{% endblock %}{% endblock %}
+{% block subtitle %}Monitor and investigate security alerts and threats in real-time.{% endblock %}
+
+{% block content %}
+<!-- Top Metrics Row -->
+<div class="stats-grid">
+    <!-- Total Alerts -->
+    <div class="stat-card" style="border-left: 4px solid var(--text-muted);">
+        <div class="stat-header">
+            <span>TOTAL ALERTS</span>
+            <div class="stat-icon" style="background: rgba(255,255,255,0.05); color: var(--text-main);"><i class="fas fa-bell"></i></div>
+        </div>
+        <div class="stat-value" id="stat-total-alerts">0</div>
+        <div class="stat-trend up">
+            <i class="fas fa-arrow-up"></i> 8% <span>from yesterday</span>
+        </div>
+    </div>
+    
+    <!-- Critical Alerts -->
+    <div class="stat-card critical">
+        <div class="stat-header">
+            <span>CRITICAL ALERTS</span>
+            <div class="stat-icon"><i class="fas fa-radiation"></i></div>
+        </div>
+        <div class="stat-value" id="stat-critical-alerts">0</div>
+        <div class="stat-trend up">
+            <i class="fas fa-arrow-up"></i> 3% <span>from yesterday</span>
+        </div>
+    </div>
+    
+    <!-- High Alerts -->
+    <div class="stat-card high">
+        <div class="stat-header">
+            <span>HIGH ALERTS</span>
+            <div class="stat-icon"><i class="fas fa-exclamation-circle"></i></div>
+        </div>
+        <div class="stat-value" id="stat-high-alerts">0</div>
+        <div class="stat-trend up">
+            <i class="fas fa-arrow-up"></i> 6% <span>from yesterday</span>
+        </div>
+    </div>
+    
+    <!-- Medium Alerts -->
+    <div class="stat-card medium">
+        <div class="stat-header">
+            <span>MEDIUM ALERTS</span>
+            <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        </div>
+        <div class="stat-value" id="stat-medium-alerts">0</div>
+        <div class="stat-trend up">
+            <i class="fas fa-arrow-up"></i> 9% <span>from yesterday</span>
+        </div>
+    </div>
+    
+    <!-- Low Alerts -->
+    <div class="stat-card low">
+        <div class="stat-header">
+            <span>LOW ALERTS</span>
+            <div class="stat-icon"><i class="fas fa-info-circle"></i></div>
+        </div>
+        <div class="stat-value" id="stat-low-alerts">0</div>
+        <div class="stat-trend down">
+            <i class="fas fa-arrow-down"></i> 2% <span>from yesterday</span>
+        </div>
+    </div>
+</div>
+
+<div class="analytics-layout">
+    <!-- Center Alerts Table Content -->
+    <div class="analytics-content">
+        <div class="content-card">
+            <!-- Table Header Actions -->
+            <div class="card-title-bar" style="border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 8px;">
+                <span class="card-title"><i class="fas fa-shield-alt"></i> Alerts List</span>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div class="input-container" style="width: 260px;">
+                        <i class="fas fa-search" style="left: 10px;"></i>
+                        <input type="text" class="filter-control" id="search-alerts-input" placeholder="Search alerts..." style="padding: 6px 12px 6px 32px; font-size: 12px;">
+                    </div>
+                    <button class="btn btn-secondary" id="refresh-alerts-btn" style="padding: 6px 12px; font-size: 12px;">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Alerts Table -->
+            <div class="table-responsive">
+                <table class="soc-table" id="alerts-list-table">
+                    <thead>
+                        <tr>
+                            <th>Alert ID</th>
+                            <th>Timestamp</th>
+                            <th>Severity</th>
+                            <th>Alert Type</th>
+                            <th>Source IP</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- JS Injected -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Table Pagination -->
+            <div class="pagination-container">
+                <span id="alerts-pagination-label">Showing 0 to 0 of 0 alerts</span>
+                <div class="pagination-buttons" id="alerts-pagination-pages">
+                    <!-- JS Injected -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Charts Rows -->
+        <div class="dashboard-grid-4">
+            <!-- Severity Pie -->
+            <div class="content-card">
+                <div class="card-title-bar">
+                    <span class="card-title"><i class="fas fa-chart-pie"></i> Alerts by Severity</span>
+                </div>
+                <div class="chart-wrapper" style="min-height: 180px;">
+                    <canvas id="alertsBySeverity"></canvas>
+                </div>
+            </div>
+            
+            <!-- Status Pie -->
+            <div class="content-card">
+                <div class="card-title-bar">
+                    <span class="card-title"><i class="fas fa-tasks"></i> Alerts by Status</span>
+                </div>
+                <div class="chart-wrapper" style="min-height: 180px;">
+                    <canvas id="alertsByStatus"></canvas>
+                </div>
+            </div>
+            
+            <!-- Type Bar -->
+            <div class="content-card">
+                <div class="card-title-bar">
+                    <span class="card-title"><i class="fas fa-network-wired"></i> Top Alert Types</span>
+                </div>
+                <div class="chart-wrapper" style="min-height: 180px;">
+                    <canvas id="topAlertTypes"></canvas>
+                </div>
+            </div>
+            
+            <!-- Recent Criticals -->
+            <div class="content-card">
+                <div class="card-title-bar">
+                    <span class="card-title"><i class="fas fa-radiation"></i> Recent Critical Alerts</span>
+                </div>
+                <div class="pulse-list" id="recent-critical-list" style="max-height: 180px; overflow-y: auto;">
+                    <!-- JS Injected -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Sidebar Filter Panel -->
+    <aside class="filters-sidebar">
+        <div class="card-title-bar" style="border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 8px;">
+            <span class="card-title" style="font-size: 15px;"><i class="fas fa-filter"></i> Filters</span>
+            <button class="btn-link" id="reset-alerts-filters" style="font-size: 12px;">Reset</button>
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-alerts-date">Date Range</label>
+            <input type="date" class="filter-control" id="filter-alerts-date">
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-alerts-severity">Severity</label>
+            <select class="filter-control" id="filter-alerts-severity">
+                <option value="All">All Severities</option>
+                <option value="CRITICAL">Critical</option>
+                <option value="HIGH">High</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="LOW">Low</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-alerts-type">Alert Type</label>
+            <select class="filter-control" id="filter-alerts-type">
+                <option value="All">All Alert Types</option>
+                <option value="Brute Force Attack">Brute Force Attack</option>
+                <option value="Port Scan Detected">Port Scan Detected</option>
+                <option value="Malware Activity">Malware Activity</option>
+                <option value="Privilege Escalation">Privilege Escalation</option>
+                <option value="Suspicious Login">Suspicious Login</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-alerts-status">Status</label>
+            <select class="filter-control" id="filter-alerts-status">
+                <option value="All">All Statuses</option>
+                <option value="New">New</option>
+                <option value="Investigating">Investigating</option>
+                <option value="Closed">Closed</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-alerts-ip">Source IP</label>
+            <input type="text" class="filter-control" id="filter-alerts-ip" placeholder="Enter IP address...">
+        </div>
+        
+        <button class="btn btn-danger" id="apply-alerts-filters" style="margin-top: 10px;">
+            <i class="fas fa-search"></i> Apply Filters
+        </button>
+    </aside>
+</div>
+{% endblock %}

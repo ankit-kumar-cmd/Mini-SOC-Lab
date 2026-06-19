@@ -1,0 +1,205 @@
+{% extends "layout.html" %}
+
+{% block title %}Event Logs{% block active %}{% set active_page = 'logs' %}{% endblock %}{% endblock %}
+{% block subtitle %}Browse and analyze all system events and activities.{% endblock %}
+
+{% block content %}
+<!-- Top Metrics Row -->
+<div class="stats-grid">
+    <!-- Total Logs -->
+    <div class="stat-card success">
+        <div class="stat-header">
+            <span>TOTAL LOGS</span>
+            <div class="stat-icon"><i class="fas fa-database"></i></div>
+        </div>
+        <div class="stat-value" id="stat-logs-total">0</div>
+        <div class="stat-trend up">
+            <i class="fas fa-arrow-up"></i> 15% <span>from yesterday</span>
+        </div>
+    </div>
+    
+    <!-- Today's Logs -->
+    <div class="stat-card low">
+        <div class="stat-header">
+            <span>TODAY'S LOGS</span>
+            <div class="stat-icon"><i class="far fa-calendar-check"></i></div>
+        </div>
+        <div class="stat-value" id="stat-logs-today">0</div>
+        <div class="stat-trend up">
+            <i class="fas fa-arrow-up"></i> 12% <span>from yesterday</span>
+        </div>
+    </div>
+    
+    <!-- Failed Logins -->
+    <div class="stat-card critical">
+        <div class="stat-header">
+            <span>FAILED LOGINS</span>
+            <div class="stat-icon"><i class="fas fa-user-lock"></i></div>
+        </div>
+        <div class="stat-value" id="stat-logs-failed">0</div>
+        <div class="stat-trend up">
+            <i class="fas fa-arrow-up"></i> 18% <span>from yesterday</span>
+        </div>
+    </div>
+    
+    <!-- Unique IPs -->
+    <div class="stat-card low">
+        <div class="stat-header">
+            <span>UNIQUE IPS</span>
+            <div class="stat-icon"><i class="fas fa-network-wired"></i></div>
+        </div>
+        <div class="stat-value" id="stat-logs-ips">0</div>
+        <div class="stat-trend up">
+            <i class="fas fa-arrow-up"></i> 7% <span>from yesterday</span>
+        </div>
+    </div>
+    
+    <!-- Event Types -->
+    <div class="stat-card">
+        <div class="stat-header">
+            <span>EVENT TYPES</span>
+            <div class="stat-icon"><i class="fas fa-stream"></i></div>
+        </div>
+        <div class="stat-value" id="stat-logs-types">0</div>
+        <div class="stat-trend neutral">
+            <span>No change</span>
+        </div>
+    </div>
+</div>
+
+<div class="analytics-layout">
+    <!-- Center logs table Content -->
+    <div class="analytics-content">
+        <div class="content-card">
+            <!-- Table Header Controls -->
+            <div class="card-title-bar" style="border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 8px;">
+                <span class="card-title"><i class="fas fa-terminal"></i> Event Logs</span>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div class="input-container" style="width: 260px;">
+                        <i class="fas fa-search" style="left: 10px;"></i>
+                        <input type="text" class="filter-control" id="search-logs-input" placeholder="Search logs..." style="padding: 6px 12px 6px 32px; font-size: 12px;">
+                    </div>
+                    <button class="btn btn-secondary" id="export-logs-csv-btn" style="padding: 6px 12px; font-size: 12px;">
+                        <i class="fas fa-file-csv"></i> Export CSV
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Logs Table -->
+            <div class="table-responsive">
+                <table class="soc-table" id="event-logs-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Timestamp</th>
+                            <th>Username</th>
+                            <th>IP Address</th>
+                            <th>Event Type</th>
+                            <th>Status</th>
+                            <th>Details</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- JS Injected -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Table Pagination -->
+            <div class="pagination-container">
+                <span id="logs-pagination-label">Showing 0 to 0 of 0 entries</span>
+                <div class="pagination-buttons" id="logs-pagination-pages">
+                    <!-- JS Injected -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Sidebar Filter Panel -->
+    <aside class="filters-sidebar">
+        <div class="card-title-bar" style="border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 8px;">
+            <span class="card-title" style="font-size: 15px;"><i class="fas fa-filter"></i> Filters</span>
+            <button class="btn-link" id="reset-logs-filters" style="font-size: 12px;">Reset</button>
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-logs-date">Date Range</label>
+            <input type="date" class="filter-control" id="filter-logs-date">
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-logs-time">Time Range</label>
+            <select class="filter-control" id="filter-logs-time">
+                <option value="All">All Time</option>
+                <option value="Midnight-5AM">Midnight - 5 AM</option>
+                <option value="Business-Hours">Business Hours</option>
+                <option value="After-Hours">After Hours</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-logs-username">Username</label>
+            <input type="text" class="filter-control" id="filter-logs-username" placeholder="Enter username...">
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-logs-ip">IP Address</label>
+            <input type="text" class="filter-control" id="filter-logs-ip" placeholder="Enter IP address...">
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-logs-type">Event Type</label>
+            <select class="filter-control" id="filter-logs-type">
+                <option value="All">All Event Types</option>
+                <option value="LOGIN_SUCCESS">LOGIN_SUCCESS</option>
+                <option value="LOGIN_FAILED">LOGIN_FAILED</option>
+                <option value="PORT_SCAN">PORT_SCAN</option>
+                <option value="MALWARE_ACTIVITY">MALWARE_ACTIVITY</option>
+                <option value="BRUTE_FORCE">BRUTE_FORCE</option>
+                <option value="PRIVILEGE_ESCALATION">PRIVILEGE_ESCALATION</option>
+                <option value="SUSPICIOUS_LOGIN">SUSPICIOUS_LOGIN</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-logs-status">Status</label>
+            <select class="filter-control" id="filter-logs-status">
+                <option value="All">All Statuses</option>
+                <option value="Success">Success</option>
+                <option value="Failed">Failed</option>
+                <option value="Detected">Detected</option>
+            </select>
+        </div>
+        
+        <button class="btn btn-primary" id="apply-logs-filters" style="margin-top: 10px; margin-bottom: 15px;">
+            <i class="fas fa-search"></i> Apply Filters
+        </button>
+        
+        <!-- Quick Filters Menu Block -->
+        <div style="border-top: 1px solid var(--border-color); padding-top: 16px;">
+            <span class="card-title" style="font-size: 13px; margin-bottom: 10px;"><i class="fas fa-bolt"></i> Quick Filters</span>
+            <div class="quick-filters-panel" style="margin-top: 10px;">
+                <div class="quick-filter-item" data-filter="Failed Logins">
+                    <span><i class="fas fa-lock" style="color: var(--critical);"></i> Failed Logins</span>
+                </div>
+                <div class="quick-filter-item" data-filter="Brute Force">
+                    <span><i class="fas fa-shield-virus" style="color: var(--high);"></i> Brute Force</span>
+                </div>
+                <div class="quick-filter-item" data-filter="Malware Activity">
+                    <span><i class="fas fa-radiation" style="color: var(--critical);"></i> Malware Activity</span>
+                </div>
+                <div class="quick-filter-item" data-filter="Port Scan">
+                    <span><i class="fas fa-network-wired" style="color: var(--high);"></i> Port Scan</span>
+                </div>
+                <div class="quick-filter-item" data-filter="Privilege Escalation">
+                    <span><i class="fas fa-angle-double-up" style="color: var(--medium);"></i> Privilege Escalation</span>
+                </div>
+                <div class="quick-filter-item" data-filter="Suspicious Login">
+                    <span><i class="fas fa-eye-slash" style="color: var(--low);"></i> Suspicious Login</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}

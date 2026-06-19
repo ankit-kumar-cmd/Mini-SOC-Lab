@@ -1,0 +1,381 @@
+{% extends "layout.html" %}
+
+{% block title %}Settings{% block active %}{% set active_page = 'settings' %}{% endblock %}{% endblock %}
+{% block subtitle %}Configure dashboard parameters, detection rules, notifications, and review system diagnostics.{% endblock %}
+
+{% block content %}
+<div class="content-card" style="gap: 24px;">
+    <!-- Tabs Header -->
+    <div class="settings-tabs-header">
+        <button class="settings-tab-btn active" data-tab="general"><i class="fas fa-sliders-h"></i> General</button>
+        <button class="settings-tab-btn" data-tab="rules"><i class="fas fa-shield-alt"></i> Detection Rules</button>
+        <button class="settings-tab-btn" data-tab="users"><i class="fas fa-users-cog"></i> Users & Roles</button>
+        <button class="settings-tab-btn" data-tab="notifications"><i class="fas fa-bell"></i> Notifications</button>
+        <button class="settings-tab-btn" data-tab="system"><i class="fas fa-server"></i> System</button>
+        <button class="settings-tab-btn" data-tab="backup"><i class="fas fa-hdd"></i> Backup & Restore</button>
+        <button class="settings-tab-btn" data-tab="integrations"><i class="fas fa-network-wired"></i> Integrations</button>
+    </div>
+    
+    <!-- Tab Panes Content -->
+    <div class="settings-tabs-body">
+        
+        <!-- Tab 1: General -->
+        <div class="settings-tab-pane active" id="tab-general">
+            <h3 class="settings-section-title">General Preferences</h3>
+            
+            <div class="settings-row">
+                <div class="settings-info">
+                    <span class="settings-label">Dark Theme Active</span>
+                    <span class="settings-desc">Keep dashboard running in default dark cybersecurity theme</span>
+                </div>
+                <div>
+                    <label class="switch">
+                        <input type="checkbox" checked disabled>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="settings-row">
+                <div class="settings-info">
+                    <span class="settings-label">Real-time Auto Refresh</span>
+                    <span class="settings-desc">Automatically query updates for dashboard charts every 15 seconds</span>
+                </div>
+                <div>
+                    <label class="switch">
+                        <input type="checkbox" id="auto-refresh-toggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="settings-row">
+                <div class="settings-info">
+                    <span class="settings-label">Log List Page Size</span>
+                    <span class="settings-desc">Specify default number of event log items to render per page</span>
+                </div>
+                <div>
+                    <select class="filter-control" style="width: 100px; padding: 6px;">
+                        <option value="10">10 Rows</option>
+                        <option value="15" selected>15 Rows</option>
+                        <option value="25">25 Rows</option>
+                        <option value="50">50 Rows</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="settings-row">
+                <div class="settings-info">
+                    <span class="settings-label">Alert Sound Warning</span>
+                    <span class="settings-desc">Play a warning chime in browser on detection of a new CRITICAL incident</span>
+                </div>
+                <div>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab 2: Detection Rules -->
+        <div class="settings-tab-pane" id="tab-rules">
+            <h3 class="settings-section-title">Threat Correlation Engine Rules</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px;">Configure active rules and their corresponding alarm severity parameters.</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <!-- Rule 1 -->
+                <div class="rule-card">
+                    <div class="rule-info">
+                        <span class="rule-name">Rule 1: Failed Logins Spike</span>
+                        <span class="rule-meta">Condition: More than 5 failed logins from the same origin IP address</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <select class="filter-control" style="width: 120px; padding: 4px 8px; font-size: 11px;">
+                            <option value="CRITICAL">Critical</option>
+                            <option value="HIGH" selected>High</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="LOW">Low</option>
+                        </select>
+                        <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                </div>
+                
+                <!-- Rule 2 -->
+                <div class="rule-card">
+                    <div class="rule-info">
+                        <span class="rule-name">Rule 2: Excess Login Attempts (Brute Force)</span>
+                        <span class="rule-meta">Condition: More than 20 login attempts (Success + Fail) in short succession</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <select class="filter-control" style="width: 120px; padding: 4px 8px; font-size: 11px;">
+                            <option value="CRITICAL" selected>Critical</option>
+                            <option value="HIGH">High</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="LOW">Low</option>
+                        </select>
+                        <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                </div>
+                
+                <!-- Rule 3 -->
+                <div class="rule-card">
+                    <div class="rule-info">
+                        <span class="rule-name">Rule 3: Late-Night Logins Anomalies</span>
+                        <span class="rule-meta">Condition: Account logins occurring between midnight (12 AM) and 5 AM</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <select class="filter-control" style="width: 120px; padding: 4px 8px; font-size: 11px;">
+                            <option value="CRITICAL">Critical</option>
+                            <option value="HIGH">High</option>
+                            <option value="MEDIUM" selected>Medium</option>
+                            <option value="LOW">Low</option>
+                        </select>
+                        <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                </div>
+                
+                <!-- Rule 4 -->
+                <div class="rule-card">
+                    <div class="rule-info">
+                        <span class="rule-name">Rule 4: Network Port Scan Sweeps</span>
+                        <span class="rule-meta">Condition: Nmap or firewall port scan signature match logs</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <select class="filter-control" style="width: 120px; padding: 4px 8px; font-size: 11px;">
+                            <option value="CRITICAL">Critical</option>
+                            <option value="HIGH" selected>High</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="LOW">Low</option>
+                        </select>
+                        <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                </div>
+                
+                <!-- Rule 5 -->
+                <div class="rule-card">
+                    <div class="rule-info">
+                        <span class="rule-name">Rule 5: Endpoint Malware Detection</span>
+                        <span class="rule-meta">Condition: Endpoint agent detects Trojan, Ransomware, or Reverse shell signatures</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <select class="filter-control" style="width: 120px; padding: 4px 8px; font-size: 11px;">
+                            <option value="CRITICAL" selected>Critical</option>
+                            <option value="HIGH">High</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="LOW">Low</option>
+                        </select>
+                        <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                </div>
+                
+                <!-- Rule 6 -->
+                <div class="rule-card">
+                    <div class="rule-info">
+                        <span class="rule-name">Rule 6: System Privilege Escalation</span>
+                        <span class="rule-meta">Condition: Unauthorized transitions to root (UID 0) or sudo errors match logs</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <select class="filter-control" style="width: 120px; padding: 4px 8px; font-size: 11px;">
+                            <option value="CRITICAL">Critical</option>
+                            <option value="HIGH" selected>High</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="LOW">Low</option>
+                        </select>
+                        <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                </div>
+                
+                <!-- Rule 7 -->
+                <div class="rule-card">
+                    <div class="rule-info">
+                        <span class="rule-name">Rule 7: Suspicious User Geolocation Login</span>
+                        <span class="rule-meta">Condition: Administrative logins originating from out-of-boundary IP addresses</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <select class="filter-control" style="width: 120px; padding: 4px 8px; font-size: 11px;">
+                            <option value="CRITICAL">Critical</option>
+                            <option value="HIGH">High</option>
+                            <option value="MEDIUM" selected>Medium</option>
+                            <option value="LOW">Low</option>
+                        </select>
+                        <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab 3: Users & Roles -->
+        <div class="settings-tab-pane" id="tab-users">
+            <h3 class="settings-section-title">Current User Profile</h3>
+            <div style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; display: flex; align-items: center; gap: 24px; margin-bottom: 20px;">
+                <div class="user-avatar" style="width: 64px; height: 64px; font-size: 28px;">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div>
+                    <h4 style="font-family: 'Outfit', sans-serif; font-size: 18px; color: var(--text-main);">admin</h4>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">Role: <strong>Administrator</strong></p>
+                    <p style="font-size: 12px; color: var(--text-muted);">Security Email: <code>admin@minisoc.local</code></p>
+                </div>
+            </div>
+            
+            <h3 class="settings-section-title">All Authorized Security Accounts</h3>
+            <div class="table-responsive">
+                <table class="soc-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>admin</strong></td>
+                            <td><span class="badge low">Administrator</span></td>
+                            <td><code>admin@minisoc.local</code></td>
+                            <td><span class="badge success">Active</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>analyst_1</strong></td>
+                            <td><span class="badge medium">SOC Analyst</span></td>
+                            <td><code>analyst1@minisoc.local</code></td>
+                            <td><span class="badge low">Offline</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>auditor</strong></td>
+                            <td><span class="badge low">Auditor</span></td>
+                            <td><code>auditor@minisoc.local</code></td>
+                            <td><span class="badge low">Offline</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Tab 4: Notifications -->
+        <div class="settings-tab-pane" id="tab-notifications">
+            <h3 class="settings-section-title">Security Alert Notifications</h3>
+            
+            <div class="settings-row">
+                <div class="settings-info">
+                    <span class="settings-label">Email Alerts Forwarding</span>
+                    <span class="settings-desc">Dispatch SMTP notifications on CRITICAL alerts detection</span>
+                </div>
+                <div>
+                    <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                </div>
+            </div>
+            
+            <div class="settings-row">
+                <div class="settings-info">
+                    <span class="settings-label">Slack SIEM Channel Webhook Integration</span>
+                    <span class="settings-desc">Post JSON formatted alert triggers to webhook address URL</span>
+                </div>
+                <div style="width: 300px;">
+                    <input type="text" class="filter-control" value="https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXXXXXX" placeholder="Enter Slack Hook URL..." style="font-size: 11px;">
+                </div>
+            </div>
+
+            <div class="settings-row">
+                <div class="settings-info">
+                    <span class="settings-label">Microsoft Teams SIEM Forwarding Webhook</span>
+                    <span class="settings-desc">Forward alert messages to MS Teams channel Connector</span>
+                </div>
+                <div style="width: 300px;">
+                    <input type="text" class="filter-control" placeholder="Enter Teams Webhook URL..." style="font-size: 11px;">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab 5: System -->
+        <div class="settings-tab-pane" id="tab-system">
+            <h3 class="settings-section-title">System Information</h3>
+            <div class="table-responsive">
+                <table class="soc-table">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>OS Version</strong></td>
+                            <td><code>{{ sys_info.os }}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Python Runtime</strong></td>
+                            <td><code>{{ sys_info.python_version }}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Flask Server Framework</strong></td>
+                            <td><code>{{ sys_info.flask_version }}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Database Engine</strong></td>
+                            <td>SQLite 3 (File Storage)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Database Connection Location</strong></td>
+                            <td><code>{{ sys_info.db_path }}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>SQLite File Footprint</strong></td>
+                            <td><code>{{ sys_info.db_size }}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Log Database Count</strong></td>
+                            <td><code>{{ sys_info.total_logs }} records</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Alert Database Count</strong></td>
+                            <td><code>{{ sys_info.total_alerts }} alerts</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Uptime</strong></td>
+                            <td><code>Running since boot (online)</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Tab 6: Backup & Restore -->
+        <div class="settings-tab-pane" id="tab-backup">
+            <h3 class="settings-section-title">Database Backups</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px;">Export copies of the SQLite audit tables or upload backups to restore status.</p>
+            
+            <div style="display: flex; gap: 16px;">
+                <button class="btn btn-secondary" onclick="showToast('Initiating SQLite database download backup...', 'info')">
+                    <i class="fas fa-file-export"></i> Export SQLite Database File
+                </button>
+                <button class="btn btn-primary" onclick="showToast('Select database backup file to restore...', 'info')">
+                    <i class="fas fa-file-import"></i> Restore from SQLite Backup File
+                </button>
+            </div>
+        </div>
+        
+        <!-- Tab 7: Integrations -->
+        <div class="settings-tab-pane" id="tab-integrations">
+            <h3 class="settings-section-title">SIEM & Threat Intel Forwarders</h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div style="border: 1px solid var(--border-color); padding: 16px; border-radius: 8px; background: rgba(255,255,255,0.01); display: flex; flex-direction: column; gap: 10px;">
+                    <span style="font-weight: 700; font-size: 14px; color: var(--text-main);"><i class="fab fa-splunk"></i> Splunk forwarding API</span>
+                    <p style="font-size: 11px; color: var(--text-muted);">Configure Splunk HTTP Event Collector (HEC) logs ingest endpoints forwarding.</p>
+                    <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 11px; width: fit-content;" onclick="showToast('Splunk HEC forwarding config opened', 'info')">Setup Splunk Ingest</button>
+                </div>
+                
+                <div style="border: 1px solid var(--border-color); padding: 16px; border-radius: 8px; background: rgba(255,255,255,0.01); display: flex; flex-direction: column; gap: 10px;">
+                    <span style="font-weight: 700; font-size: 14px; color: var(--text-main);"><i class="fas fa-search"></i> Elastic Security SIEM Ingest</span>
+                    <p style="font-size: 11px; color: var(--text-muted);">Stream structured alert JSON documents directly to Elasticsearch indices indices.</p>
+                    <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 11px; width: fit-content;" onclick="showToast('Elastic API ingest config opened', 'info')">Setup Elastic Agent</button>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

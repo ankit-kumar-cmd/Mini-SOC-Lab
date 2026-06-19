@@ -1,0 +1,227 @@
+{% extends "layout.html" %}
+
+{% block title %}Security Operations Center Overview{% block active %}{% set active_page = 'overview' %}{% endblock %}{% endblock %}
+{% block subtitle %}Real-time monitoring of system activities and security events.{% endblock %}
+
+{% block content %}
+<!-- Top Metrics Grid -->
+<div class="stats-grid">
+    <!-- Total Logs Card -->
+    <div class="stat-card success">
+        <div class="stat-header">
+            <span>TOTAL LOGS</span>
+            <div class="stat-icon"><i class="fas fa-database"></i></div>
+        </div>
+        <div class="stat-value" id="stat-total-logs">0</div>
+        <div class="stat-trend up">
+            <i class="fas fa-arrow-up"></i> 15% <span>from yesterday</span>
+        </div>
+    </div>
+    
+    <!-- Security Alerts Card -->
+    <div class="stat-card high">
+        <div class="stat-header">
+            <span>SECURITY ALERTS</span>
+            <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        </div>
+        <div class="stat-value" id="stat-alerts">0</div>
+        <div class="stat-trend up">
+            <i class="fas fa-arrow-up"></i> 8% <span>from yesterday</span>
+        </div>
+    </div>
+    
+    <!-- Critical Alerts Card -->
+    <div class="stat-card critical">
+        <div class="stat-header">
+            <span>CRITICAL ALERTS</span>
+            <div class="stat-icon"><i class="fas fa-radiation"></i></div>
+        </div>
+        <div class="stat-value" id="stat-critical">0</div>
+        <div class="stat-trend up">
+            <i class="fas fa-arrow-up"></i> 3% <span>from yesterday</span>
+        </div>
+    </div>
+    
+    <!-- Failed Logins Card -->
+    <div class="stat-card medium">
+        <div class="stat-header">
+            <span>FAILED LOGINS</span>
+            <div class="stat-icon"><i class="fas fa-user-lock"></i></div>
+        </div>
+        <div class="stat-value" id="stat-failed">0</div>
+        <div class="stat-trend up">
+            <i class="fas fa-arrow-up"></i> 12% <span>from yesterday</span>
+        </div>
+    </div>
+    
+    <!-- Top Attacking IP Card -->
+    <div class="stat-card low">
+        <div class="stat-header">
+            <span>TOP ATTACKING IP</span>
+            <div class="stat-icon"><i class="fas fa-globe"></i></div>
+        </div>
+        <div class="stat-value" id="stat-top-ip" style="font-size: 20px; padding-top: 6px;">0.0.0.0</div>
+        <div class="stat-trend neutral">
+            <span>Most frequent threat source</span>
+        </div>
+    </div>
+    
+    <!-- Threat Score Card -->
+    <div class="stat-card">
+        <div class="stat-header">
+            <span>THREAT SCORE</span>
+            <div class="stat-icon"><i class="fas fa-shield-virus"></i></div>
+        </div>
+        <div class="threat-gauge-container">
+            <div class="radial-progress">
+                <svg>
+                    <circle class="bg-circle" cx="45" cy="45" r="40"></circle>
+                    <circle class="progress-circle" cx="45" cy="45" r="40"></circle>
+                </svg>
+                <div class="gauge-value">0%</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="dashboard-grid-1x3">
+    <!-- Security Events Distribution -->
+    <div class="content-card">
+        <div class="card-title-bar">
+            <span class="card-title"><i class="fas fa-chart-pie"></i> Security Events Distribution</span>
+        </div>
+        <div class="chart-wrapper">
+            <canvas id="securityEventsDistribution"></canvas>
+        </div>
+    </div>
+    
+    <!-- Security Events Timeline -->
+    <div class="content-card">
+        <div class="card-title-bar">
+            <span class="card-title"><i class="fas fa-chart-line"></i> Security Events Timeline <span style="font-size: 11px; color: var(--text-muted); font-weight: normal; margin-left: 8px;">(Last 24 Hours)</span></span>
+        </div>
+        <div class="chart-wrapper">
+            <canvas id="securityEventsTimeline"></canvas>
+        </div>
+    </div>
+    
+    <!-- Threat Activity Monitor -->
+    <div class="content-card">
+        <div class="card-title-bar">
+            <span class="card-title"><i class="fas fa-heartbeat"></i> Threat Activity Monitor</span>
+        </div>
+        
+        <div class="pulse-list" style="margin-top: 10px;">
+            <div class="pulse-item" style="border-left: 3px solid var(--critical);">
+                <div class="pulse-indicator" style="background-color: var(--critical); box-shadow: 0 0 8px var(--critical);"></div>
+                <div class="pulse-info">
+                    <span class="pulse-title">Critical Severity</span>
+                    <p class="pulse-desc"><strong id="monitor-critical">0</strong> Active Incidents</p>
+                </div>
+                <div class="pulse-time" style="color: var(--critical);"><i class="fas fa-angle-double-up"></i> 3%</div>
+            </div>
+            <div class="pulse-item" style="border-left: 3px solid var(--high);">
+                <div class="pulse-indicator" style="background-color: var(--high); box-shadow: 0 0 8px var(--high);"></div>
+                <div class="pulse-info">
+                    <span class="pulse-title">High Severity</span>
+                    <p class="pulse-desc"><strong id="monitor-high">0</strong> Active Incidents</p>
+                </div>
+                <div class="pulse-time" style="color: var(--high);"><i class="fas fa-angle-up"></i> 6%</div>
+            </div>
+            <div class="pulse-item" style="border-left: 3px solid var(--medium);">
+                <div class="pulse-indicator" style="background-color: var(--medium); box-shadow: 0 0 8px var(--medium);"></div>
+                <div class="pulse-info">
+                    <span class="pulse-title">Medium Severity</span>
+                    <p class="pulse-desc"><strong id="monitor-medium">0</strong> Active Incidents</p>
+                </div>
+                <div class="pulse-time" style="color: var(--medium);"><i class="fas fa-angle-up"></i> 9%</div>
+            </div>
+            <div class="pulse-item" style="border-left: 3px solid var(--low);">
+                <div class="pulse-indicator" style="background-color: var(--low); box-shadow: 0 0 8px var(--low);"></div>
+                <div class="pulse-info">
+                    <span class="pulse-title">Low Severity</span>
+                    <p class="pulse-desc"><strong id="monitor-low">0</strong> Active Incidents</p>
+                </div>
+                <div class="pulse-time" style="color: var(--low);"><i class="fas fa-angle-down"></i> 2%</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tables Grid -->
+<div class="dashboard-grid-2x1">
+    <!-- Recent Security Alerts -->
+    <div class="content-card">
+        <div class="card-title-bar">
+            <span class="card-title"><i class="fas fa-shield-alt"></i> Recent Alerts</span>
+            <a href="/alerts" class="btn-link" style="font-size: 12px; text-decoration: none;">View All Alerts</a>
+        </div>
+        <div class="table-responsive">
+            <table class="soc-table" id="recent-alerts-table">
+                <thead>
+                    <tr>
+                        <th>Alert ID</th>
+                        <th>Timestamp</th>
+                        <th>Severity</th>
+                        <th>Alert Type</th>
+                        <th>IP Address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Injected dynamically -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Recent Logs -->
+    <div class="content-card">
+        <div class="card-title-bar">
+            <span class="card-title"><i class="fas fa-history"></i> Recent Event Logs</span>
+            <a href="/logs" class="btn-link" style="font-size: 12px; text-decoration: none;">View All Logs</a>
+        </div>
+        <div class="table-responsive">
+            <table class="soc-table" id="recent-logs-table">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Username</th>
+                        <th>IP Address</th>
+                        <th>Event Type</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Injected dynamically -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Lower Quick Action Panel -->
+<div class="dashboard-grid-2x1" style="grid-template-columns: 1fr 1fr;">
+    <!-- Run Threat Engine -->
+    <div class="stat-card" style="flex-direction: row; align-items: center; justify-content: flex-start; gap: 20px; cursor: pointer; border-left: 4px solid #3B82F6;" id="run-detection-btn">
+        <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1); color: #3B82F6; width: 48px; height: 48px; font-size: 20px; border-radius: 10px;">
+            <i class="fas fa-magic"></i>
+        </div>
+        <div style="flex-grow: 1;">
+            <div style="font-weight: 700; font-size: 16px; color: var(--text-main);">Run Threat Detection Engine</div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">Re-run threat analysis correlation rules on event logs</p>
+        </div>
+    </div>
+
+    <!-- Download Incident Report -->
+    <div class="stat-card" style="flex-direction: row; align-items: center; justify-content: flex-start; gap: 20px; cursor: pointer; border-left: 4px solid var(--low);" onclick="window.location.href='/reports'">
+        <div class="stat-icon" style="background: rgba(168, 85, 247, 0.1); color: #A855F7; width: 48px; height: 48px; font-size: 20px; border-radius: 10px;">
+            <i class="fas fa-file-invoice"></i>
+        </div>
+        <div style="flex-grow: 1;">
+            <div style="font-weight: 700; font-size: 16px; color: var(--text-main);">Download Incident Report</div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">Configure filters and generate downloadable cybersecurity report files</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

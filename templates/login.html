@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Mini SOC Lab Dashboard</title>
+    
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Core styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-body">
+
+    <!-- Background decorative grids -->
+    <div class="login-bg-grid"></div>
+    <div class="login-glow-1"></div>
+    <div class="login-glow-2"></div>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <h2>Mini SOC Lab</h2>
+                <p>Security Operations Center Dashboard</p>
+            </div>
+            
+            {% if error %}
+            <div class="login-error">
+                <i class="fas fa-exclamation-circle"></i> {{ error }}
+            </div>
+            {% endif %}
+            
+            <form class="login-form" action="/login" method="POST">
+                <div class="input-group">
+                    <label for="username">SECURITY ID (USERNAME)</label>
+                    <div class="input-container">
+                        <i class="fas fa-id-badge"></i>
+                        <input type="text" id="username" name="username" placeholder="Enter security ID..." required autocomplete="off">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="password">ACCESS CODE (PASSWORD)</label>
+                    <div class="input-container">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" name="password" placeholder="Enter access code..." required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> AUTHORIZE SESSION
+                </button>
+            </form>
+            
+            <div class="login-hint">
+                <i class="fas fa-info-circle"></i> &nbsp;<strong>Session Credentials Hint:</strong><br>
+                Security ID: <code style="color: #3B82F6;">admin</code> | Access Code: <code style="color: #3B82F6;">admin123</code>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

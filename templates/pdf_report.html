@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOC Audit Report - Mini SOC Lab</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #1a1a1a;
+            background-color: #ffffff;
+            margin: 40px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+        .logo-title h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #0F172A;
+        }
+        .logo-title span {
+            color: #64748B;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .meta-info {
+            text-align: right;
+            color: #475569;
+        }
+        .meta-info p {
+            margin: 2px 0;
+        }
+        .report-summary-block {
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 6px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+        }
+        .report-summary-block h3 {
+            margin-top: 0;
+            color: #1E293B;
+            border-bottom: 1px solid #CBD5E1;
+            padding-bottom: 5px;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        .summary-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .summary-label {
+            font-size: 11px;
+            color: #64748B;
+            font-weight: bold;
+        }
+        .summary-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #0F172A;
+            margin-top: 2px;
+        }
+        .filter-summary {
+            font-size: 11px;
+            color: #475569;
+            background: #F1F5F9;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        .report-table th {
+            background-color: #0F172A;
+            color: #ffffff;
+            font-weight: bold;
+            text-align: left;
+            padding: 8px 12px;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        .report-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #E2E8F0;
+        }
+        .report-table tr:nth-child(even) {
+            background-color: #F8FAFC;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .badge.critical { background-color: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+        .badge.high { background-color: #FFEDD5; color: #9A3412; border: 1px solid #FDBA74; }
+        .badge.medium { background-color: #FEF9C3; color: #854D0E; border: 1px solid #FDE047; }
+        .badge.low { background-color: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
+        .badge.success { background-color: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7; }
+        .badge.failed { background-color: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+        .badge.detected { background-color: #FFEDD5; color: #9A3412; border: 1px solid #FDBA74; }
+        
+        @media print {
+            body {
+                margin: 20px;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top print panel header bar -->
+    <div class="report-header">
+        <div class="logo-title">
+            <h1>Mini SOC Lab</h1>
+            <span>Security Operations Center Audit Report</span>
+        </div>
+        <div class="meta-info">
+            <p><strong>Generated:</strong> {{ current_time }}</p>
+            <p><strong>Operator:</strong> admin (Administrator)</p>
+            <p><strong>Classification:</strong> Internal Use Only</p>
+        </div>
+    </div>
+
+    <!-- Active Filters Summary -->
+    <div class="filter-summary">
+        <strong>Report Parameters:</strong> Preset: <u>{{ filters.preset }}</u> | Date Filter: <u>{{ filters.date }}</u> | Time: <u>{{ filters.time }}</u> | Severity: <u>{{ filters.severity }}</u> | Event Type: <u>{{ filters.event_type }}</u> | IP: <u>{{ filters.ip_address }}</u> | Username: <u>{{ filters.username }}</u>
+    </div>
+
+    <!-- Summary metrics block -->
+    <div class="report-summary-block">
+        <h3>Incident & Logs Scope</h3>
+        <div class="summary-grid">
+            <div class="summary-item">
+                <span class="summary-label">TOTAL RECORDS PREVIEWED</span>
+                <span class="summary-value">{{ records|length }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">HIGH SEVERITY</span>
+                <span class="summary-value">{{ stats.high }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">CRITICAL SEVERITY</span>
+                <span class="summary-value">{{ stats.critical }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">REPORT CLASSIFICATION</span>
+                <span class="summary-value" style="color: #3B82F6;">CONFIDENTIAL</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Records Table -->
+    <h3 style="color: #1E293B; margin-top: 20px; border-bottom: 1px solid #CBD5E1; padding-bottom: 5px;">Audit Events Listing</h3>
+    <table class="report-table">
+        <thead>
+            <tr>
+                <th style="width: 8%;">ID</th>
+                <th style="width: 18%;">Timestamp</th>
+                <th style="width: 12%;">Username</th>
+                <th style="width: 14%;">IP Address</th>
+                <th style="width: 18%;">Event Class</th>
+                <th style="width: 10%;">Severity</th>
+                <th style="width: 10%;">Status</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if records|length == 0 %}
+                <tr>
+                    <td colspan="8" style="text-align: center; color: #64748B; padding: 20px;">No records found matching target parameters.</td>
+                </tr>
+            {% endif %}
+            {% for rec in records %}
+            <tr>
+                <td><strong>{{ rec.id }}</strong></td>
+                <td>{{ rec.timestamp }}</td>
+                <td><code>{{ rec.username or 'system' }}</code></td>
+                <td><code>{{ rec.ip_address }}</code></td>
+                <td>{{ rec.event_type }}</td>
+                <td>
+                    {% if rec.severity %}
+                        <span class="badge {{ rec.severity|lower }}">{{ rec.severity }}</span>
+                    {% else %}
+                        <span class="badge low">LOW</span>
+                    {% endif %}
+                </td>
+                <td><span class="badge status-{{ rec.status|lower }}">{{ rec.status }}</span></td>
+                <td>{{ rec.details }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="no-print" style="margin-top: 30px; display: flex; gap: 10px; justify-content: center;">
+        <button onclick="window.print()" style="padding: 10px 20px; font-weight: bold; background-color: #0F172A; color: white; border: none; border-radius: 4px; cursor: pointer;">
+            Print Report / Save to PDF
+        </button>
+        <button onclick="window.close()" style="padding: 10px 20px; font-weight: bold; background-color: #CBD5E1; color: #1E293B; border: none; border-radius: 4px; cursor: pointer;">
+            Close Tab
+        </button>
+    </div>
+
+    <script>
+        // Trigger browser native print window automatically after rendering completes
+        window.onload = function() {
+            setTimeout(function() {
+                window.print();
+            }, 500);
+        }
+    </script>
+</body>
+</html>

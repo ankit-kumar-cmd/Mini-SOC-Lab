@@ -1,0 +1,241 @@
+{% extends "layout.html" %}
+
+{% block title %}Analytics{% block active %}{% set active_page = 'analytics' %}{% endblock %}{% endblock %}
+{% block subtitle %}Deep insights into security events and system activities.{% endblock %}
+
+{% block content %}
+<div class="analytics-layout">
+    
+    <!-- Left Hand Core Charts Content -->
+    <div class="analytics-content">
+        <!-- Top Stats Row -->
+        <div class="stats-grid aly-stats-grid">
+            <div class="stat-card success" style="min-height: 100px; padding: 16px;">
+                <div class="stat-header" style="font-size: 11px;">TOTAL LOGS</div>
+                <div class="stat-value" id="aly-total-logs" style="font-size: 24px; margin-top: 5px;">0</div>
+                <div class="stat-trend up" style="font-size: 10px; margin-top: 5px;"><i class="fas fa-chart-line"></i> +15%</div>
+            </div>
+            <div class="stat-card high" style="min-height: 100px; padding: 16px;">
+                <div class="stat-header" style="font-size: 11px;">TOTAL ALERTS</div>
+                <div class="stat-value" id="aly-total-alerts" style="font-size: 24px; margin-top: 5px;">0</div>
+                <div class="stat-trend up" style="font-size: 10px; margin-top: 5px;"><i class="fas fa-chart-line"></i> +8%</div>
+            </div>
+            <div class="stat-card critical" style="min-height: 100px; padding: 16px;">
+                <div class="stat-header" style="font-size: 11px;">CRITICAL ALERTS</div>
+                <div class="stat-value" id="aly-critical" style="font-size: 24px; margin-top: 5px;">0</div>
+                <div class="stat-trend up" style="font-size: 10px; margin-top: 5px;"><i class="fas fa-chart-line"></i> +3%</div>
+            </div>
+            <div class="stat-card low" style="min-height: 100px; padding: 16px;">
+                <div class="stat-header" style="font-size: 11px;">UNIQUE IPS</div>
+                <div class="stat-value" id="aly-unique-ips" style="font-size: 24px; margin-top: 5px;">0</div>
+                <div class="stat-trend up" style="font-size: 10px; margin-top: 5px;"><i class="fas fa-chart-line"></i> +11%</div>
+            </div>
+            <div class="stat-card" style="min-height: 100px; padding: 16px;">
+                <div class="stat-header" style="font-size: 11px;">EVENT TYPES</div>
+                <div class="stat-value" id="aly-event-types" style="font-size: 24px; margin-top: 5px;">0</div>
+                <div class="stat-trend neutral" style="font-size: 10px; margin-top: 5px;">No change</div>
+            </div>
+            <div class="stat-card success" style="min-height: 100px; padding: 16px;">
+                <div class="stat-header" style="font-size: 11px;">AVG RESPONSE TIME</div>
+                <div class="stat-value" id="aly-resp-time" style="font-size: 24px; margin-top: 5px;">0s</div>
+                <div class="stat-trend down" style="font-size: 10px; margin-top: 5px; color: var(--success);"><i class="fas fa-arrow-down"></i> -5%</div>
+            </div>
+        </div>
+        
+        <!-- First Charts Row: Pie Charts -->
+        <div class="dashboard-grid-3x2 aly-charts-row-1">
+            <!-- Alerts by Severity -->
+            <div class="content-card">
+                <div class="card-title-bar">
+                    <span class="card-title"><i class="fas fa-exclamation-triangle"></i> Alerts by Severity</span>
+                </div>
+                <div class="chart-wrapper" style="min-height: 200px;">
+                    <canvas id="alyAlertsBySeverity"></canvas>
+                </div>
+            </div>
+            
+            <!-- Logs by Event Type -->
+            <div class="content-card">
+                <div class="card-title-bar">
+                    <span class="card-title"><i class="fas fa-list"></i> Logs by Event Type</span>
+                </div>
+                <div class="chart-wrapper" style="min-height: 200px;">
+                    <canvas id="alyLogsByEventType"></canvas>
+                </div>
+            </div>
+            
+            <!-- Events over time line chart -->
+            <div class="content-card">
+                <div class="card-title-bar">
+                    <span class="card-title"><i class="fas fa-chart-line"></i> Events Over Time <span style="font-size: 11px; color: var(--text-muted); font-weight: normal;">(Last 24 Hours)</span></span>
+                </div>
+                <div class="chart-wrapper" style="min-height: 200px;">
+                    <canvas id="alyEventsOverTime"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Second Charts Row: IPs & Auth Heatmap -->
+        <div class="dashboard-grid-3x2 aly-charts-row-2">
+            <!-- Top Source IPs -->
+            <div class="content-card">
+                <div class="card-title-bar">
+                    <span class="card-title"><i class="fas fa-network-wired"></i> Top Source IPs</span>
+                </div>
+                <div class="chart-wrapper" style="min-height: 220px;">
+                    <canvas id="alyTopSourceIPs"></canvas>
+                </div>
+            </div>
+            
+            <!-- Auth Success vs Failed -->
+            <div class="content-card">
+                <div class="card-title-bar">
+                    <span class="card-title"><i class="fas fa-user-lock"></i> Login Success vs Failed</span>
+                </div>
+                <div class="chart-wrapper" style="min-height: 220px;">
+                    <canvas id="alyLoginSuccessFailed"></canvas>
+                </div>
+            </div>
+            
+            <!-- Events Heatmap Matrix -->
+            <div class="content-card">
+                <div class="card-title-bar">
+                    <span class="card-title"><i class="fas fa-th"></i> Events Heatmap <span style="font-size: 11px; color: var(--text-muted); font-weight: normal;">(By Hour & Day)</span></span>
+                </div>
+                <div id="alyEventsHeatmap" style="padding-top: 10px;">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tables Summary Row -->
+        <div class="dashboard-grid-3x2 aly-charts-row-3">
+            <!-- Event Type Distribution -->
+            <div class="content-card">
+                <div class="card-title-bar">
+                    <span class="card-title"><i class="fas fa-align-left"></i> Event Type Distribution</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="soc-table" id="aly-dist-table">
+                        <thead>
+                            <tr>
+                                <th>Event Type</th>
+                                <th>Count</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- JS Injected -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Events Over Time Summary -->
+            <div class="content-card">
+                <div class="card-title-bar">
+                    <span class="card-title"><i class="fas fa-clock"></i> Events Over Time (Summary)</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="soc-table" id="aly-summary-table">
+                        <thead>
+                            <tr>
+                                <th>Time Period</th>
+                                <th>Total Events</th>
+                                <th>Alerts</th>
+                                <th>Critical</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- JS Injected -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Top Attacking IPs -->
+            <div class="content-card">
+                <div class="card-title-bar">
+                    <span class="card-title"><i class="fas fa-shield-virus"></i> Top Attacking IPs <span style="font-size: 11px; color: var(--text-muted); font-weight: normal;">(By Alerts)</span></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="soc-table" id="aly-attackers-table">
+                        <thead>
+                            <tr>
+                                <th>IP Address</th>
+                                <th>Total Alerts</th>
+                                <th>Critical</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- JS Injected -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Sidebar Filter Panel -->
+    <aside class="filters-sidebar">
+        <div class="card-title-bar" style="border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 8px;">
+            <span class="card-title" style="font-size: 15px;"><i class="fas fa-filter"></i> Filters</span>
+            <button class="btn-link" id="reset-analytics-filters" style="font-size: 12px;">Reset</button>
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-date-range">Date Range</label>
+            <input type="date" class="filter-control" id="filter-date-range">
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-time-range">Time Range</label>
+            <select class="filter-control" id="filter-time-range">
+                <option value="All">All Time</option>
+                <option value="Midnight-5AM">Midnight - 5 AM</option>
+                <option value="Business-Hours">Business Hours (8 AM - 5 PM)</option>
+                <option value="After-Hours">After Hours (5 PM - Midnight)</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-event-type">Event Type</label>
+            <select class="filter-control" id="filter-event-type">
+                <option value="All">All Event Types</option>
+                <option value="LOGIN_SUCCESS">LOGIN_SUCCESS</option>
+                <option value="LOGIN_FAILED">LOGIN_FAILED</option>
+                <option value="PORT_SCAN">PORT_SCAN</option>
+                <option value="MALWARE_ACTIVITY">MALWARE_ACTIVITY</option>
+                <option value="BRUTE_FORCE">BRUTE_FORCE</option>
+                <option value="PRIVILEGE_ESCALATION">PRIVILEGE_ESCALATION</option>
+                <option value="SUSPICIOUS_LOGIN">SUSPICIOUS_LOGIN</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-severity">Severity</label>
+            <select class="filter-control" id="filter-severity">
+                <option value="All">All Severities</option>
+                <option value="CRITICAL">Critical</option>
+                <option value="HIGH">High</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="LOW">Low</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-ip">IP Address</label>
+            <input type="text" class="filter-control" id="filter-ip" placeholder="Enter IP address...">
+        </div>
+        
+        <div class="filter-group">
+            <label for="filter-username">Username</label>
+            <input type="text" class="filter-control" id="filter-username" placeholder="Enter username...">
+        </div>
+        
+        <button class="btn btn-primary" id="apply-analytics-filters" style="margin-top: 10px;">
+            <i class="fas fa-search"></i> Apply Filters
+        </button>
+    </aside>
+</div>
+{% endblock %}
